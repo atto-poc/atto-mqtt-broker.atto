@@ -41,3 +41,27 @@ Use typed operations, explicit state ownership, bounded queues and replaceable I
 
 Layout: `src/` domain/adapters, `tests/` fixtures, `formal/` models, `bench/` workloads, `docs/` evidence. See [spec](https://github.com/atto-lang/atto-spec) and [POC conformance](https://github.com/atto-poc/atto-poc-conformance).
 <!-- /atto-poc-roadmap-v1 -->
+
+<!-- atto-poc-implementation-v2 -->
+## Detailed implementation design (proposed)
+
+### Components and ownership
+Session registry, topic tree, inflight ledger, retained store. Typed message contracts, explicit owners, bounded buffers.
+
+### Algorithm and implementation order
+Start with local QoS 0 then QoS 1 packet IDs, reconnect and retransmit unacknowledged deliveries; separate retained messages from offline session queues. Add QoS 2 only after state-machine verification.
+
+### Executable acceptance workload
+Use pinned MQTT client; publish and subscribe, reconnect mid-delivery, verify retained state and duplicate policy; reject invalid topic/filter and expired session.
+
+### Formal obligations
+Model QoS state transitions, scoped packet IDs and session fencing; prove no unauthorized state transitions. Document assumptions, bounds, solver and counterexamples; model results do not certify compiled guests.
+
+### Benchmark
+Message rate, reconnect latency and inflight memory. Pin workload, source/compiler SHA, environment and actual runner; report raw samples, allocation and peak memory.
+
+### Delivery gates
+- Deterministic Atto fixture and independent oracle; negative cases.
+- Execute real guest, then add persistence/transport and interruption tests as applicable.
+- Formal checks and applicable backend parity; AOT/zero-guest-GC require evidence. Host-only and zero-step CI are not executed guest evidence.
+<!-- /atto-poc-implementation-v2 -->
